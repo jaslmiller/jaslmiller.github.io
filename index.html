@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jasmine's Porto Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F4EE;
+      --card: #FFFFFF;
+      --blue: #1B4B9B;
+      --blue-light: #EEF3FC;
+      --gold: #C8860A;
+      --gold-bg: #FEF7EC;
+      --text: #1A1A1A;
+      --muted: #6B7280;
+      --border: #E5E1D8;
+      --green: #15803D;
+      --green-bg: #F0FDF4;
+      --red: #B91C1C;
+      --red-bg: #FEF2F2;
+      --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-hover: 0 6px 18px rgba(0,0,0,0.1);
+      --radius: 14px;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--blue);
+      color: white;
+      padding: 3.5rem 2rem 2rem;
+      text-align: center;
+    }
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.8rem, 7vw, 4.5rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+    .header h1 em {
+      font-style: italic;
+      opacity: 0.75;
+    }
+    .header p {
+      margin-top: 0.6rem;
+      opacity: 0.8;
+      font-size: 1rem;
+      max-width: 460px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      background: var(--blue);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding: 0.85rem 2rem;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+    .legend span {
+      color: rgba(255,255,255,0.82);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: white;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      padding: 0.38rem 0.85rem;
+      border-radius: 99px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+      line-height: 1;
+    }
+    .pill:hover { border-color: var(--blue); color: var(--blue); }
+    .pill.active { background: var(--blue); border-color: var(--blue); color: white; }
+    .pill.fave-pill { margin-left: auto; }
+    .pill.fave-pill.active { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); }
+
+    /* ── Grid ── */
+    .grid {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(308px, 1fr));
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+    .card.is-fave { border-color: #F0D080; }
+
+    .card-body { padding: 1.1rem 1.2rem; flex: 1; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+    .card-cat {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+    .card-sub {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--blue);
+      background: var(--blue-light);
+      border-radius: 99px;
+      padding: 0.15rem 0.5rem;
+    }
+    .card-badges { display: flex; gap: 0.2rem; font-size: 0.88rem; }
+
+    .card-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.18rem;
+      font-weight: 400;
+      line-height: 1.25;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.35rem;
+    }
+    .star { color: var(--gold); font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0; }
+
+    .seasonal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: #FEF7EC;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+      border-radius: 99px;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.73rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-desc {
+      font-size: 0.875rem;
+      color: #374151;
+      line-height: 1.56;
+      margin-bottom: 0.7rem;
+    }
+
+    .card-tip {
+      background: #F5F3EE;
+      border-left: 3px solid var(--blue);
+      border-radius: 0 6px 6px 0;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 0.7rem;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      color: var(--blue);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+    }
+    .card-link:hover { text-decoration: underline; }
+
+    /* ── Vote footer ── */
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding: 0.65rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .vote-label { font-size: 0.75rem; color: var(--muted); flex: 1; }
+
+    .vote-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      font-family: inherit;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .vote-btn:hover { border-color: #9CA3AF; color: var(--text); }
+    .vote-btn.up { background: var(--green-bg); border-color: var(--green); color: var(--green); font-weight: 600; }
+    .vote-btn.down { background: var(--red-bg); border-color: var(--red); color: var(--red); font-weight: 600; }
+
+    /* ── Misc ── */
+    .card.hidden { display: none; }
+    .no-results {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .site-footer {
+      text-align: center;
+      padding: 2.5rem 1rem 3rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .filter-bar { padding: 0.7rem 1rem; }
+      .pill.fave-pill { margin-left: 0; }
+      .grid { padding: 1rem; }
+      .header { padding: 2.5rem 1.25rem 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>Jasmine's <em>Porto</em> Guide</h1>
+    <p>My personal guide to the best city in the world.</p>
+  </header>
+
+  <div class="legend">
+    <span>⭐ Jasmine's top pick</span>
+    <span>🌍 Near my place</span>
+    <span>🌞 Would do again with you</span>
+  </div>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="pill active" data-cat="all">All</button>
+    <button class="pill" data-cat="must-dos">Must-Dos</button>
+    <button class="pill" data-cat="food">Food</button>
+    <button class="pill" data-cat="things-to-do">Things to Do</button>
+    <button class="pill" data-cat="performing-arts">Performing Arts</button>
+    <button class="pill" data-cat="day-trips">Day Trips</button>
+    <button class="pill" data-cat="getting-around">Getting Around</button>
+    <button class="pill fave-pill" id="favePill" data-fave="false">⭐ Faves only</button>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer class="site-footer">
+    Made with love for everyone who comes to visit ♡ — Jas
+  </footer>
+
+  <script>
+    const ITEMS = [
+      // ── MUST-DOS ──────────────────────────────────────────
+      {
+        id: 'jardim-do-morro',
+        name: 'Jardim do Morro',
+        cat: 'must-dos', sub: null,
+        fave: true, again: true, nearby: false,
+        seasonal: null,
+        desc: 'The most hyped sunset spot in Porto — and not overrated. Walk across Ponte Dom Luís Bridge to Gaia. Bring your own drinks or someone there will sell you some. Will be packed in summer. It will still be great.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Jardim+do+Morro+Gaia+Portugal'
+      },
+      {
+        id: 'manteigaria',
+        name: 'Manteigaria',
+        cat: 'must-dos', sub: null,
+        fave: true, again: false, nearby: false,
+        seasonal: null,
+        desc: 'The best pastel de nata in Porto. You <em>must</em> go to the Clérigos location — the others are good but not as good. Sometimes a line, but it moves fast.',
+        tip: 'Clérigos location only. Don\'t settle for the others.',
+        link: 'https://www.google.com/maps/place/Manteigaria/@41.1458333,-8.6155507,17z'
+      },
+      {
+        id: 'sao-bento',
+        name: 'São Bento Station',
+        cat: 'must-dos', sub: null,
+        fave: true, again: false, nearby: false,
+        seasonal: null,
+        desc: 'A beautiful train station downtown lined with stunning azulejo tiles. Free to enter, about 5 minutes to take in. You\'ll probably walk past it anyway — just pop in.',
+        tip: null,
+        link: 'https://maps.google.com/?q=São+Bento+Station+Porto+Portugal'
+      },
+      {
+        id: 'bolhao-market',
+        name: 'Bolhão Market',
+        cat: 'must-dos', sub: null,
+        fave: false, again: false, nearby: true,
+        seasonal: null,
+        desc: 'A covered market with small cheese, wine, and produce vendors. Very cute, very touristy — still worth it. Great for a rainy day since it\'s mostly covered.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Mercado+do+Bolhão+Porto+Portugal'
+      },
+      {
+        id: 'trindade-bingo',
+        name: 'Trindade Bingo',
+        cat: 'must-dos', sub: null,
+        fave: true, again: true, nearby: false,
+        seasonal: null,
+        desc: 'Portuguese bingo. Very popular, cheap drinks. Numbers are called fast and in Portuguese, but they put them up on a screen. I have never won. I keep going.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Trindade+Bingo+Porto+Portugal'
+      },
+      {
+        id: 'sardine-cannery',
+        name: 'Sardine Cannery Tour',
+        cat: 'must-dos', sub: null,
+        fave: true, again: false, nearby: false,
+        seasonal: null,
+        desc: 'A fantastic 1.5-hour experience — you see how they tin sardines and get to wrap one yourself. No fish handling required! Any time of day works, but morning weekday is best.',
+        tip: 'Book a morning weekday slot to see the fresh catch come in.',
+        link: 'https://maps.google.com/?q=Conservas+Porto+sardine+cannery'
+      },
+
+      // ── FOOD ─────────────────────────────────────────────
+      {
+        id: 'oficina-rissois',
+        name: 'Oficina de Rissóis',
+        cat: 'food', sub: null,
+        fave: true, again: true, nearby: true,
+        seasonal: null,
+        desc: 'Rissóis are like Portuguese empanadas, and this place does them perfectly. Every single thing on the menu is good — order anything, and explore the sides.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Oficina+de+Rissois+Porto+Portugal'
+      },
+      {
+        id: 'conga',
+        name: 'Conga',
+        cat: 'food', sub: null,
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'My favorite touristy food spot. Get a bifana — a stewed beef sandwich. Super cheap. Can have a line at weekend dinners but it moves fast. Classic bifana or the plate with chips.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Conga+bifanas+Porto+Portugal'
+      },
+      {
+        id: 'o-buraco',
+        name: 'O Buraco',
+        cat: 'food', sub: null,
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'Very traditional Portuguese food, no frills. Come hungry. Cash only!',
+        tip: 'Cash only!',
+        link: 'https://maps.google.com/?q=O+Buraco+Porto+Portugal'
+      },
+      {
+        id: 'ogi-bakery',
+        name: 'Ogi Bakery',
+        cat: 'food', sub: null,
+        fave: true, again: true, nearby: true,
+        seasonal: null,
+        desc: 'Right around the corner from my apartment. Attached to a Michelin star restaurant down the street. Amazing pastries and bread all day — don\'t be deterred by the morning line. My faves: pain au chocolat, and the one with a sausage inside.',
+        tip: 'Availability changes daily — get whatever looks great.',
+        link: 'https://maps.google.com/?q=Ogi+Bakery+Porto+Portugal'
+      },
+      {
+        id: 'cafe-gueres',
+        name: 'Café Gueres',
+        cat: 'food', sub: null,
+        fave: false, again: false, nearby: true,
+        seasonal: null,
+        desc: 'Famous for pork knuckle sandwiches. There are a few of these spots around Porto — this is a classic.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Cafe+Gueres+Porto+Portugal'
+      },
+      {
+        id: 'dona-maria',
+        name: 'Dona Maria',
+        cat: 'food', sub: null,
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Restaurant in Gaia with fantastic views of Porto. Upscale Portuguese food — a bit pricier but still very affordable.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Dona+Maria+restaurante+Gaia+Portugal'
+      },
+      {
+        id: 'tapa-bento',
+        name: 'Tapa Bento',
+        cat: 'food', sub: null,
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Inside São Bento station. Touristy but fun. Must order the garlic prawns. Reservation required.',
+        tip: 'Book ahead. Order the garlic prawns.',
+        link: 'https://maps.google.com/?q=Tapa+Bento+Porto+Portugal'
+      },
+
+      // ── THINGS TO DO ──────────────────────────────────────
+      {
+        id: 'torre-clerigos',
+        name: 'Torre de Clérigos',
+        cat: 'things-to-do', sub: 'Historic',
+        fave: true, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Climb this 18th-century baroque tower for some of the best views of Porto. ~€8 before 7pm (includes a meh museum), ~€5 after 7pm. About 30–45 min total.',
+        tip: 'Go after 7pm on a clear evening — cheaper and beautiful light.',
+        link: 'https://torredosclerigos.pt/en/'
+      },
+      {
+        id: 'palacio-bolsa',
+        name: 'Palácio da Bolsa',
+        cat: 'things-to-do', sub: 'Historic',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Porto\'s old stock exchange — genuinely stunning inside. Guided tour only, about 30 minutes.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Palacio+da+Bolsa+Porto+Portugal'
+      },
+      {
+        id: 'se-cathedral',
+        name: 'Sé Cathedral',
+        cat: 'things-to-do', sub: 'Historic',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Gorgeous old cathedral with stunning azulejo tiles. A bit of stairs. I saw a demon here so enter at your own risk.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Se+Cathedral+Porto+Portugal'
+      },
+      {
+        id: 'ebike-tour',
+        name: 'Ebike Tour',
+        cat: 'things-to-do', sub: 'Active',
+        fave: true, again: false, nearby: false,
+        seasonal: null,
+        desc: 'A really fun way to see the city — about 2 hours. As long as it\'s not raining, highly recommend.',
+        tip: 'Check the weather first.',
+        link: 'https://maps.google.com/?q=ebike+tour+Porto+Portugal'
+      },
+      {
+        id: 'bridge-climb',
+        name: 'Porto Bridge Climb',
+        cat: 'things-to-do', sub: 'Active',
+        fave: true, again: false, nearby: false,
+        seasonal: null,
+        desc: 'You climb the supports of one of the big bridges for outstanding views of the city and river. About 1 hour, around €20. Well worth it.',
+        tip: 'Book on a day with good weather.',
+        link: 'https://www.portobridgeclimb.com/'
+      },
+      {
+        id: 'parque-cidade',
+        name: 'Parque de Cidade',
+        cat: 'things-to-do', sub: 'Active',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'A really big city park — lovely for a picnic or a long walk.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Parque+de+Cidade+Porto+Portugal'
+      },
+      {
+        id: 'serralves',
+        name: 'Serralves',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: true, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Art museum, art deco house, beautiful gardens, and a tree-top walk. Uber required. About 3–4 hours. Tickets ~€20–25 — check online for bundle discounts, especially if you took the train from Lisbon.',
+        tip: 'Check for discounts online before buying tickets.',
+        link: 'https://www.serralves.pt/en/'
+      },
+      {
+        id: 'livraria-lello',
+        name: 'Livraria Lello',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Famously touristy bookstore, supposedly Harry Potter inspiration. ~€8 entry (credit toward a book). Jas\'s verdict: overrated. But some people love it.',
+        tip: 'Book a timed slot in advance — even 15 min before works.',
+        link: 'https://www.livrarialello.pt/en/'
+      },
+      {
+        id: 'palacio-cristal',
+        name: 'Palácio de Cristal Gardens',
+        cat: 'things-to-do', sub: 'Outdoors',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Beautiful gardens for a sunset stroll or picnic. Live chickens and peacocks wander around freely.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Palacio+de+Cristal+Porto+Portugal'
+      },
+      {
+        id: 'estadio-dragao',
+        name: 'Estádio Dragão',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'FC Porto\'s football stadium. They do stadium tours. I haven\'t done it but other expats love it.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Estadio+do+Dragao+Porto+Portugal'
+      },
+      {
+        id: 'matosinhos-foz',
+        name: 'Matosinhos / Foz Beaches',
+        cat: 'things-to-do', sub: 'Outdoors',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Nice beaches in/near the city. Matosinhos is just outside Porto but accessible by metro or Bus 500.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Matosinhos+Beach+Portugal'
+      },
+      {
+        id: 'matosinhos-market',
+        name: 'Matosinhos Fish Market',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Fish market in a beautiful newly renovated building. Go earlier in the day on a weekday.',
+        tip: 'Weekday mornings only.',
+        link: 'https://maps.google.com/?q=Mercado+de+Matosinhos+Portugal'
+      },
+      {
+        id: 'leca-pools',
+        name: 'Leça Salt Water Pools',
+        cat: 'things-to-do', sub: 'Outdoors',
+        fave: false, again: false, nearby: false,
+        seasonal: 'June – September only',
+        desc: 'Beautiful natural salt water pools built into the clifftops. Small fee to enter. One of Porto\'s most iconic spots.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Piscinas+Leca+Palmeira+Portugal'
+      },
+      {
+        id: 'tile-painting',
+        name: 'Tile Painting Workshop',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: false, nearby: true,
+        seasonal: null,
+        desc: 'A really fun way to spend a rainy afternoon. You take home 2 hand-painted tiles. Don\'t book on your last day — they take 24 hours to fire.',
+        tip: 'Don\'t book on your last day — tiles need 24hrs to fire.',
+        link: 'https://gazeteazulejos.com/tile-painting-workshops/'
+      },
+      {
+        id: 'pastel-class',
+        name: 'Make Your Own Pastel de Nata',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Baking classes where you make the famous custard tarts. Options on Airbnb or Domus Arte Porto right downtown.',
+        tip: null,
+        link: 'https://domusarteporto.com/en/products/pastel-de-nata-workshop-se'
+      },
+      {
+        id: 'laser-show',
+        name: 'Laser Light Show at Clérigos',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'About 45 minutes — lasers mapped onto the Clérigos church facade. Kinda cool.',
+        tip: null,
+        link: 'https://torredosclerigos.pt/en/'
+      },
+      {
+        id: 'port-wine-tour',
+        name: 'Port Wine Tour in Gaia',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Book at any of the big port wine houses in Gaia. Some include live Fado performances. World of Wine is highly recommended.',
+        tip: 'World of Wine is the top pick.',
+        link: 'https://wow.pt/en/'
+      },
+      {
+        id: 'ribeira-walk',
+        name: 'Walk Around Ribeira',
+        cat: 'things-to-do', sub: 'Outdoors',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'The riverfront area — very pretty, very touristy. Great for a stroll. But don\'t eat at the riverside restaurants. They are bad.',
+        tip: 'Don\'t eat at the riverside restaurants. Tourist traps.',
+        link: 'https://maps.google.com/?q=Ribeira+Porto+Portugal'
+      },
+      {
+        id: 'river-cruise',
+        name: 'River Cruise',
+        cat: 'things-to-do', sub: 'Outdoors',
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'Go on a boat along the Douro for an hour or so. A lovely relaxed way to see the city from the water.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Douro+river+cruise+Porto+Portugal'
+      },
+      {
+        id: 'centro-fotografia',
+        name: 'Centro Português de Fotografia',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'A photography museum inside a beautiful old prison building. I\'ve heard great things.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Centro+Portugues+de+Fotografia+Porto'
+      },
+      {
+        id: 'cooking-class',
+        name: 'Cooking Class',
+        cat: 'things-to-do', sub: 'Cultural',
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'I haven\'t done one but they look great. Check out the pop-up workshop options.',
+        tip: null,
+        link: 'https://workshops-popup.com/workshops/'
+      },
+
+      // ── PERFORMING ARTS ───────────────────────────────────
+      {
+        id: 'teatro-rivoli',
+        name: 'Teatro Rivoli',
+        cat: 'performing-arts', sub: null,
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'Everything I have ever seen here has been a winner. Lots of international acts. Book well in advance — the good things sell out.',
+        tip: 'Book ahead. The best shows sell out fast.',
+        link: 'https://www.teatromunicipaldeporto.pt/rivoli'
+      },
+      {
+        id: 'coliseu',
+        name: 'Coliseu do Porto',
+        cat: 'performing-arts', sub: null,
+        fave: false, again: true, nearby: true,
+        seasonal: null,
+        desc: 'Great theater for bigger shows passing through — musicals, concerts, and more.',
+        tip: null,
+        link: 'https://www.coliseu.pt/'
+      },
+      {
+        id: 'casa-musica',
+        name: 'Casa da Música',
+        cat: 'performing-arts', sub: null,
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'More music-focused than the other venues. Great acts, and the building itself is stunning.',
+        tip: null,
+        link: 'https://www.casadamusica.com/en/'
+      },
+      {
+        id: 'teatro-sao-joao',
+        name: 'Teatro São João',
+        cat: 'performing-arts', sub: null,
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'Mostly local acts and plays. Sometimes they have English subtitles — worth checking what\'s on.',
+        tip: null,
+        link: 'https://www.tnsj.pt/'
+      },
+
+      // ── DAY TRIPS ─────────────────────────────────────────
+      {
+        id: 'espinho',
+        name: 'Espinho',
+        cat: 'day-trips', sub: null,
+        fave: false, again: true, nearby: false,
+        seasonal: null,
+        desc: 'Easy day or afternoon trip for the beach. Accessible by train.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Espinho+Beach+Portugal'
+      },
+      {
+        id: 'geres',
+        name: 'Gerês National Park',
+        cat: 'day-trips', sub: null,
+        fave: true, again: true, nearby: false,
+        seasonal: null,
+        desc: 'Portugal\'s only national park, in the north. Stunning hiking and scenery. A full day trip from Porto — worth every minute.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Peneda+Geres+National+Park+Portugal'
+      },
+      {
+        id: 'pinhao',
+        name: 'Pinhão',
+        cat: 'day-trips', sub: null,
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'A beautiful town in the Douro Valley — wine country. Very easy day trip by train.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Pinhao+Douro+Valley+Portugal'
+      },
+      {
+        id: 'douro-valley',
+        name: 'Douro Valley Tour',
+        cat: 'day-trips', sub: null,
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Highly recommend getting out of the city for a day. The Douro Valley is stunningly beautiful.',
+        tip: null,
+        link: 'https://maps.google.com/?q=Douro+Valley+Portugal'
+      },
+
+      // ── GETTING AROUND ────────────────────────────────────
+      {
+        id: 'on-foot',
+        name: 'On Foot',
+        cat: 'getting-around', sub: null,
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'If you can walk, walk. Porto is a city best seen on foot — you\'ll see the tiles, discover things, and get a real feel for the neighborhoods.',
+        tip: null,
+        link: null
+      },
+      {
+        id: 'metro',
+        name: 'Metro',
+        cat: 'getting-around', sub: null,
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Porto uses a zone system. Get a rechargeable card loaded with Z3 — it covers most trips you\'ll want to take. You cannot share cards between people. Some stations have credit card tap-to-pay, but not all.',
+        tip: 'Get a Z3 card. Cards cannot be shared.',
+        link: 'https://www.metrodoporto.pt/en'
+      },
+      {
+        id: 'rideshare',
+        name: 'Rideshare',
+        cat: 'getting-around', sub: null,
+        fave: false, again: false, nearby: false,
+        seasonal: null,
+        desc: 'Bolt is typically the cheapest. Uber is reliable too. Both work well in Porto.',
+        tip: null,
+        link: null
+      },
+    ];
+
+    // ── Votes (localStorage) ──────────────────────────────────
+    const VOTE_KEY = 'porto_votes_v1';
+    function getVotes() {
+      try { return JSON.parse(localStorage.getItem(VOTE_KEY)) || {}; }
+      catch { return {}; }
+    }
+    function saveVotes(v) {
+      localStorage.setItem(VOTE_KEY, JSON.stringify(v));
+    }
+    function toggleVote(id, dir) {
+      const votes = getVotes();
+      votes[id] = (votes[id] === dir) ? null : dir;
+      saveVotes(votes);
+      renderVoteState(id);
+    }
+    function renderVoteState(id) {
+      const votes = getVotes();
+      const v = votes[id] || null;
+      const upBtn = document.getElementById('up-' + id);
+      const downBtn = document.getElementById('down-' + id);
+      if (!upBtn) return;
+      upBtn.className = 'vote-btn' + (v === 'up' ? ' up' : '');
+      downBtn.className = 'vote-btn' + (v === 'down' ? ' down' : '');
+      upBtn.textContent = v === 'up' ? '✓ Went & loved it' : '👍 Went & loved it';
+      downBtn.textContent = v === 'down' ? '✗ Not worth it' : '👎 Not worth it';
+    }
+
+    // ── Render ────────────────────────────────────────────────
+    const catLabels = {
+      'must-dos': 'Must-Do',
+      'food': 'Food',
+      'things-to-do': 'Things to Do',
+      'performing-arts': 'Performing Arts',
+      'day-trips': 'Day Trip',
+      'getting-around': 'Getting Around',
+    };
+
+    function buildCard(item) {
+      const votes = getVotes();
+      const v = votes[item.id] || null;
+      const badges = [item.fave ? '⭐' : '', item.nearby ? '🌍' : '', item.again ? '🌞' : ''].filter(Boolean).join('');
+
+      const seasonalHtml = item.seasonal
+        ? `<div class="seasonal">☀️ ${item.seasonal}</div>`
+        : '';
+
+      const tipHtml = item.tip
+        ? `<div class="card-tip"><strong>Tip:</strong> ${item.tip}</div>`
+        : '';
+
+      const linkLabel = item.link
+        ? (item.link.includes('google.com/maps') || item.link.includes('maps.google')
+            ? '↗ View on map'
+            : '↗ Website')
+        : '';
+      const linkHtml = item.link
+        ? `<a class="card-link" href="${item.link}" target="_blank" rel="noopener">${linkLabel}</a>`
+        : '';
+
+      const subHtml = item.sub
+        ? `<span class="card-sub">${item.sub}</span>`
+        : '';
+
+      const voteSection = item.cat !== 'getting-around' ? `
+        <div class="card-footer">
+          <span class="vote-label">Been there?</span>
+          <button class="vote-btn${v === 'up' ? ' up' : ''}" id="up-${item.id}" onclick="toggleVote('${item.id}','up')">
+            ${v === 'up' ? '✓ Went &amp; loved it' : '👍 Went &amp; loved it'}
+          </button>
+          <button class="vote-btn${v === 'down' ? ' down' : ''}" id="down-${item.id}" onclick="toggleVote('${item.id}','down')">
+            ${v === 'down' ? '✗ Not worth it' : '👎 Not worth it'}
+          </button>
+        </div>` : '';
+
+      return `
+        <article class="card${item.fave ? ' is-fave' : ''}" data-cat="${item.cat}" data-fave="${item.fave}">
+          <div class="card-body">
+            <div class="card-top">
+              <span class="card-cat">${catLabels[item.cat]}</span>
+              <div style="display:flex;align-items:center;gap:0.4rem;">
+                ${subHtml}
+                <span class="card-badges">${badges}</span>
+              </div>
+            </div>
+            <div class="card-title">
+              ${item.fave ? '<span class="star">⭐</span>' : ''}
+              <span>${item.name}</span>
+            </div>
+            ${seasonalHtml}
+            <p class="card-desc">${item.desc}</p>
+            ${tipHtml}
+            ${linkHtml}
+          </div>
+          ${voteSection}
+        </article>`;
+    }
+
+    function render(catFilter, faveOnly) {
+      const grid = document.getElementById('grid');
+      const filtered = ITEMS.filter(item => {
+        if (catFilter !== 'all' && item.cat !== catFilter) return false;
+        if (faveOnly && !item.fave) return false;
+        return true;
+      });
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="no-results">No results — try a different filter.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(buildCard).join('');
+    }
+
+    // ── Filter logic ──────────────────────────────────────────
+    let currentCat = 'all';
+    let faveOnly = false;
+
+    document.getElementById('filterBar').addEventListener('click', e => {
+      const pill = e.target.closest('.pill');
+      if (!pill) return;
+
+      if (pill.id === 'favePill') {
+        faveOnly = !faveOnly;
+        pill.classList.toggle('active', faveOnly);
+        pill.dataset.fave = faveOnly;
+      } else {
+        currentCat = pill.dataset.cat;
+        document.querySelectorAll('.pill:not(.fave-pill)').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+      }
+      render(currentCat, faveOnly);
+    });
+
+    // ── Init ──────────────────────────────────────────────────
+    render('all', false);
+  </script>
+</body>
+</html>
